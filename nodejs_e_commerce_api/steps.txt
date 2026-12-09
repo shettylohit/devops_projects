@@ -142,4 +142,29 @@ Follow this order, assuming your Node.js application is already developed and te
 102. Test rollback to a previous application version.
 103. Test application recovery after a failure.
 
-
+```
+[Developer writes code]
+    |
+[Git push to GitHub]  ........... Day 22-28: Git & GitHub
+    |
+[GitHub Actions CI]   ........... Day 40-49: GitHub Actions
+    |-- Build with Maven
+    |-- Run tests
+    |-- Build Docker image  ..... Day 29-37: Docker
+    |-- Push to DockerHub
+    |-- Update K8s manifest
+    |-- Commit back to Git
+    |
+[ArgoCD detects change] ........ Day 84-86: GitOps
+    |
+[ArgoCD syncs to EKS]  ........ Day 81-83: EKS
+    |-- Rolling update
+    |-- Health checks pass
+    |-- HPA scales as needed ... Day 78-80: Helm (HPA, values)
+    |
+[Prometheus scrapes metrics] ... Day 73-77: Observability
+    |-- Grafana dashboards
+    |-- Alerts if something breaks
+    |
+[App is live with zero downtime]
+```
