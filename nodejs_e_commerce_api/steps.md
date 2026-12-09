@@ -415,3 +415,125 @@ npm test
 ```
 npm start
 ```
+
+
+### Following changes need to be done before running the docker container 
+dockerfile should never have RUN cp .env.example .env
+You should never bake environment files or database credentials into your Docker image. 
+Pass environment variables when starting the container instead.
+
+if PostgreSQL is running directly on EC2, you'll need to configure the database hostname for container-to-host connectivity. 
+localhost inside the container won't point to EC2.
+
+One more important improvement
+
+![alt text](image.png)
+
+It tries to connect to PostgreSQL inside the container, not PostgreSQL on EC2.
+
+Solution: Connect Docker to the EC2 host
+
+Docker provides a special hostname called:
+
+
+```
+host.docker.internal
+```
+On Linux, we need to map it to the host gateway.
+
+First, verify PostgreSQL is running:
+
+```
+
+sudo pg_lsclusters
+```
+Then check whether it is listening on port 5432:
+
+```
+sudo ss -ltnp | grep 5432
+```
+
+Update your DATABASE_URL
+You currently have:
+```
+env
+DATABASE_URL=postgres://ecommerce:ecommerce_dev_password@localhost:5432/ecommerce
+```
+Configure PostgreSQL to listen on the Docker bridge
+Open PostgreSQL configuration:
+
+
+```
+sudo nano /etc/postgresql/18/main/postgresql.conf
+```
+Find:
+
+```
+ini
+#listen_addresses = 'localhost'
+```
+Change it to:
+
+```
+ini
+listen_addresses = 'localhost,172.17.0.1'
+This allows PostgreSQL to listen on localhost and the Docker bridge gateway only.
+```
+
+Save the file.
+
+Configure PostgreSQL authentication
+Open:
+
+
+```
+sudo nano /etc/postgresql/18/main/pg_hba.conf
+```
+
+Add this line near the existing IPv4 host rules:
+
+```
+ini
+host    ecommerce    ecommerce    172.17.0.0/16    scram-sha-256
+```
+
+This allows the ecommerce user to connect to the ecommerce database from the Docker bridge subnet using password authentication.
+
+Restart PostgreSQL
+
+```
+sudo systemctl restart postgresql
+```
+Check:
+
+
+```
+sudo pg_lsclusters
+```
+
+Then:
+
+
+```
+sudo ss -ltnp | grep 5432
+```
+You should now see listeners for both:
+```
+text
+127.0.0.1:5432
+172.17.0.1:5432
+
+```
+
+Run your Docker container
+Use the host gateway mapping:
+
+
+```
+docker run -d \
+  --name ecommerce-api \
+  -p 3001:3001 \
+  --add-host=host.docker.internal:host-gateway \
+  -e DATABASE_URL="postgres://ecommerce:ecommerce_dev_password@host.docker.internal:5432/ecommerce" \
+  ecommerce:v1
+```
