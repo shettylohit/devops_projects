@@ -537,3 +537,15 @@ docker run -d \
   -e DATABASE_URL="postgres://ecommerce:ecommerce_dev_password@host.docker.internal:5432/ecommerce" \
   ecommerce:v1
 ```
+
+
+### For docker compose 
+
+Add all the credentials into a .env file 
+
+```
+PORT=3001
+POSTGRES_USER=ecommerce
+POSTGRES_PASSWORD=ecommerce_dev_password
+POSTGRES_DB=ecommerce
+```
