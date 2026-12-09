@@ -168,3 +168,253 @@ Follow this order, assuming your Node.js application is already developed and te
     |
 [App is live with zero downtime]
 ```
+
+
+
+
+#### Install PostgreSql and create a dashboard
+
+You can install PostgreSQL on your Ubuntu 26.04.1 LTS (AWS EC2) server using `apt`, start the database service, and create a database with a dedicated user.
+
+Follow these steps in order.
+
+## 1. Update Ubuntu packages
+
+bash
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+## 2. Install PostgreSQL
+
+bash
+
+```bash
+sudo apt install postgresql postgresql-contrib -y
+```
+
+This installs:
+
+- PostgreSQL database server
+- PostgreSQL client tools
+- Additional PostgreSQL extensions
+
+## 3. Start and enable PostgreSQL
+
+bash
+
+```bash
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+```
+
+Check the service:
+
+bash
+
+```bash
+sudo systemctl status postgresql
+```
+
+You should see:
+
+text
+
+```text
+Active: active (exited)
+```
+
+or an active PostgreSQL cluster process. Verify the cluster with:
+
+bash
+
+```bash
+pg_lsclusters
+```
+
+## 4. Access PostgreSQL
+
+Switch to the PostgreSQL Linux user:
+
+bash
+
+```bash
+sudo -i -u postgres
+```
+
+Open PostgreSQL shell:
+
+bash
+
+```bash
+psql
+```
+
+You should see:
+
+text
+
+```text
+postgres=#
+```
+
+## 5. Create a database user
+
+Inside the `postgres=#` prompt, execute:
+
+sql
+
+```sql
+CREATE USER ecommerce WITH PASSWORD 'ecommerce_dev_password';
+```
+
+Grant database creation permissions if needed:
+
+sql
+
+```sql
+ALTER USER ecommerce CREATEDB;
+```
+
+## 6. Create a database
+
+Create a database named `ecommerce`:
+
+sql
+
+```sql
+CREATE DATABASE ecommerce OWNER ecommerce;
+```
+
+Check the database:
+
+sql
+
+```sql
+\l
+```
+
+Exit PostgreSQL:
+
+sql
+
+```sql
+\q
+```
+
+Return to your Ubuntu user:
+
+bash
+
+```bash
+exit
+```
+
+## 7. Test database connection
+
+Run:
+
+bash
+
+```bash
+psql -h localhost -U ecommerce -d ecommerce
+```
+
+Enter your password when prompted.
+
+If successful, you should see:
+
+text
+
+```text
+myappdb=>
+```
+
+Test with:
+
+sql
+
+```sql
+SELECT version();
+```
+
+Your PostgreSQL database is now installed and ready.
+
+## 8. Useful PostgreSQL commands
+
+| Task | Command |
+| --- | --- |
+| Check version | `psql --version` |
+| Check service | `sudo systemctl status postgresql` |
+| Restart PostgreSQL | `sudo systemctl restart postgresql` |
+| Stop PostgreSQL | `sudo systemctl stop postgresql` |
+| List databases | `sudo -u postgres psql -l` |
+| Login as postgres | `sudo -u postgres psql` |
+| List clusters | `pg_lsclusters` |
+
+## 9. Important: AWS EC2 security
+
+By default, PostgreSQL accepts local connections only. This is safer.
+
+If you want to connect from another EC2 instance or your local computer:
+
+- Configure PostgreSQL `listen_addresses`.
+- Configure `pg_hba.conf` to allow only the required client IP/CIDR.
+- Add an AWS Security Group inbound rule for TCP port `5432`, restricted to the trusted client's IP or security group.
+- Use password authentication and preferably SSL.
+
+Do not expose port 5432 to `0.0.0.0/0`.
+
+Official installation guide: [Ubuntu PostgreSQL documentation](<https://ubuntu.com/server/docs/databases-postgresql/?utm_source=chatgpt.com>).
+
+## Final setup summary
+
+PostgreSQL
+
+Installation steps
+
+| Setting | Value |
+| --- | --- |
+| OS | Ubuntu 26.04 LTS |
+| Database server | PostgreSQL |
+| Database | `myappdb` |
+| Username | `appuser` |
+| Port | `5432` |
+| Host | `localhost` |
+
+Next step: I can also help you configure PostgreSQL on AWS EC2 so that your application running on another server can connect securely.
+
+
+## Steps to run the application 
+
+1. Copy the .env.example file to .env file 
+```
+cp .env.example .env
+```
+
+2. Check if the postgresql port 
+```
+sudo pg_lsclusters
+```
+
+```
+Ver Cluster Port Status Owner    Data directory              Log file
+18  main    5432 online postgres /var/lib/postgresql/18/main /var/log/postgresql/postgresql-18-main.log
+```
+
+3. Run npm install 
+```
+npm install
+```
+
+4. Run npm test 
+```
+npm test
+```
+
+5. Start the application 
+```
+npm start
+```
