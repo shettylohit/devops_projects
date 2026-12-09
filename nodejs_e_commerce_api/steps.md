@@ -169,9 +169,6 @@ Follow this order, assuming your Node.js application is already developed and te
 [App is live with zero downtime]
 ```
 
-
-
-
 #### Install PostgreSql and create a dashboard
 
 You can install PostgreSQL on your Ubuntu 26.04.1 LTS (AWS EC2) server using `apt`, start the database service, and create a database with a dedicated user.
