@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecommerce-app-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: ecommerce-app.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ecommerce-app
+                port:
+                  number: 3001

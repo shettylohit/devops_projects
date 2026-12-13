@@ -1,0 +1,20 @@
+{
+  "name": "devops-ecommerce-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Learning e-commerce product catalog API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "4.21.2",
+    "pg": "8.13.1"
+  }
+}
