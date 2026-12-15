@@ -1,0 +1,36 @@
+replicaCount: 1
+
+image:
+  # TODO: replace YOUR_DOCKERHUB_USERNAME (or run scripts/set-placeholders.sh)
+  repository: YOUR_DOCKERHUB_USERNAME/nodejs-todo-api
+  pullPolicy: IfNotPresent
+  # The CI pipeline overwrites this value on every successful build
+  tag: "latest"
+
+containerPort: 3000
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  host: nodejs-todo.local
+  path: /
+
+probes:
+  path: /health
+  initialDelaySeconds: 5
+
+env:
+  - name: APP_VERSION
+    value: "1.0.0"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
