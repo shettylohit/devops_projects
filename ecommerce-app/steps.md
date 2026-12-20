@@ -553,11 +553,11 @@ POSTGRES_DB=ecommerce
 
 ## For K8 
 Create the manifest file 
-m
-ake sure to install the Nginx Ingress Controller on AWS 
 
+make sure to install the Nginx Ingress Controller on AWS 
+```
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.11.1/deploy/static/provider/aws/deploy.yaml
-
+```
 Once all k8s are created check ingress address using
 
 ```
