@@ -1,30 +1,40 @@
 services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: employees
-      POSTGRES_USER: employee
-      POSTGRES_PASSWORD: employee_dev_password
-    ports:
-      - "5434:5432"
-    volumes:
-      - employee_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U employee -d employees"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   app:
-    build: .
-    environment:
-      DATABASE_URL: postgresql://employee:employee_dev_password@db:5432/employees
-    ports:
-      - "8002:8002"
-    depends_on:
-      db:
-        condition: service_healthy
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: python-app
     restart: unless-stopped
 
+    environment:
+      DATABASE_URL: postgresql://employee:employee_dev_password@postgresql:5432/employees
+
+    ports:
+      - "8002:8002"
+
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  postgresql:
+    image: postgres:19
+    container_name: postgres-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: employee
+      POSTGRES_PASSWORD: employee_dev_password
+      POSTGRES_DB: employees
+
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U employee -d employees"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
-  employee_data:
+  postgres-data:

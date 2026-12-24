@@ -1,10 +1,29 @@
-FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+# Builder stage
+FROM python:3.13-slim AS builder
+
 WORKDIR /app
+
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
-RUN useradd --create-home appuser
-USER appuser
+
+# Install dependencies into a separate directory
+RUN pip install --no-cache-dir --target=/install -r requirements.txt
+
+COPY app/ ./app/
+
+# Final stage
+FROM gcr.io/distroless/python3-debian13
+
+WORKDIR /app
+
+# Copy Python dependencies
+COPY --from=builder /install /usr/local/lib/python3.13/site-packages
+
+# Copy application
+COPY --from=builder /app /app
+
 EXPOSE 8002
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
+
+ENV PYTHONPATH=/usr/local/lib/python3.13/site-packages
+
+CMD ["-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
