@@ -642,8 +642,20 @@ kubectl patch svc argocd-server -n argocd -p '{\"spec\": {\"type\": \"LoadBalanc
 
 ```bash
 kubectl get svc argocd-server -n argocd
-PING 
 ```
-ping ecommerce-app.local
-```
+## Access the Argo CD UI (ClusterIP service) 
 
+```
+kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "ClusterIP"}}'
+```
+You should see something similar to:
+```
+NAME            TYPE        CLUSTER-IP
+argocd-server   ClusterIP   10.96.100.20
+```
+## Access the Argo CD UI using port-forward
+```kubectl port-forward svc/argocd-server -n argocd 8080:443```
+
+## On VS Code
+On VS code go to the port tab click on 
+```https://localhost:8080```
