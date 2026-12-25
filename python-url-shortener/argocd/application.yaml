@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: python-url-shortener
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # TODO: replace YOUR_GITHUB_USERNAME (or run scripts/set-placeholders.sh)
+    repoURL: https://github.com/YOUR_GITHUB_USERNAME/devops-practice.git
+    targetRevision: main
+    path: python-url-shortener/helm/python-url-shortener
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: python-url-shortener
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

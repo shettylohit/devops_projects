@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-url-shortener
+  labels:
+    app: python-url-shortener
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-url-shortener
+  template:
+    metadata:
+      labels:
+        app: python-url-shortener
+    spec:
+      containers:
+        - name: python-url-shortener
+          image: lohitshetty/python-app:sh_v1
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

@@ -1,0 +1,9 @@
+__pycache__
+.pytest_cache
+venv
+test_app.py
+k8s
+helm
+argocd
+*.md
+.git
