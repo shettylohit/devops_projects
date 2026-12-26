@@ -659,3 +659,23 @@ argocd-server   ClusterIP   10.96.100.20
 ## On VS Code
 On VS code go to the port tab click on 
 ```https://localhost:8080```
+
+
+## Port forwarding to access application on Chrome browser 
+
+```
+kubectl get svc
+```
+```
+NAME             TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+java-quote-api   ClusterIP   10.100.5.185   <none>        80/TCP    3m46s
+
+```
+
+## Do port forwarding 
+```
+kubectl port-forward svc/java-quote-api 8085:80  
+# This will only access on localhost:8085
+kubectl port-forward --address 0.0.0.0 svc/java-quote-api 8085:80  
+# This will have access using EC2 public address 
+```
