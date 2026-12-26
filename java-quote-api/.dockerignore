@@ -1,0 +1,6 @@
+target
+k8s
+helm
+argocd
+*.md
+.git
